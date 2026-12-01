@@ -34,15 +34,15 @@
   "devDependencies": {
     "@size-limit/preset-small-lib": "^14.3.0",
     "@size-limit/time": "^14.3.0",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "clean-publish": "^7.1.0",
     "nano-staged": "^1.0.2",
-    "playwright": "^1.64.1",
-    "prettier": "^3.9.10",
+    "playwright": "^1.65.1",
+    "prettier": "^3.10.1",
     "size-limit": "^14.3.0",
     "tsup": "^9.0.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   },
   "keywords": [
     "colors",
