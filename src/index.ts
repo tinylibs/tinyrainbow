@@ -103,9 +103,30 @@ const truecolor = (open: string, close: string) =>
   formatter(open, close, open, 5)
 
 const hexToRgb = (hex: string): string => {
-  const value = hex.charCodeAt(0) === 35 ? hex.slice(1) : hex
-  const int = parseInt(value, 16) || 0
-  return value.length < 6
+  const start = hex.charCodeAt(0) === 35 ? 1 : 0
+  const length = hex.length - start
+  let int = 0
+  if (length > 8) {
+    int = parseInt(hex.slice(start), 16) || 0
+  } else {
+    // Up to 8 plain hex digits: parse inline, same value as parseInt.
+    for (let i = start; i < hex.length; i++) {
+      const code = hex.charCodeAt(i)
+      const lower = code | 32
+      const digit =
+        code >= 48 && code <= 57
+          ? code - 48
+          : lower >= 97 && lower <= 102
+            ? lower - 87
+            : -1
+      if (digit < 0) {
+        int = parseInt(hex.slice(start), 16) || 0
+        break
+      }
+      int = int * 16 + digit
+    }
+  }
+  return length < 6
     ? `${((int >> 8) & 15) * 17};${((int >> 4) & 15) * 17};${(int & 15) * 17}`
     : `${(int >> 16) & 255};${(int >> 8) & 255};${int & 255}`
 }
