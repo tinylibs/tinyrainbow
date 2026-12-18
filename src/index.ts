@@ -103,9 +103,14 @@ const truecolor = (open: string, close: string) =>
   formatter(open, close, open, 5)
 
 const hexToRgb = (hex: string): string => {
-  const value = hex.charCodeAt(0) === 35 ? hex.slice(1) : hex
-  const int = parseInt(value, 16) || 0
-  return value.length < 6
+  const start = hex.charCodeAt(0) === 35 ? 1 : 0
+  let int = 0
+  for (let i = start; i < hex.length; i++) {
+    const c = hex.charCodeAt(i)
+    // 0-9 are 48-57. (A-F/a-f)+9 land on 74-79/106-111
+    int = (int << 4) | ((c > 64 ? c + 9 : c) & 15)
+  }
+  return hex.length - start < 6
     ? `${((int >> 8) & 15) * 17};${((int >> 4) & 15) * 17};${(int & 15) * 17}`
     : `${(int >> 16) & 255};${(int >> 8) & 255};${int & 255}`
 }
