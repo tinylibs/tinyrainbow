@@ -80,16 +80,11 @@ const replaceClose = (
   return result + string.substring(cursor)
 }
 
-const formatter = (
-  open: string,
-  close: string,
-  replace = open,
-  offset = open.length
-): Formatter => {
+const formatter = (open: string, close: string, replace = open): Formatter => {
   const closeLength = close.length
   const fn = (input: unknown) => {
     const string = input + ''
-    const index = string.indexOf(close, offset)
+    const index = string.indexOf(close)
     return ~index
       ? open + replaceClose(string, close, replace, index, closeLength) + close
       : open + string + close
@@ -98,9 +93,6 @@ const formatter = (
   fn.close = close
   return fn
 }
-
-const truecolor = (open: string, close: string) =>
-  formatter(open, close, open, 5)
 
 const hexToRgb = (hex: string): string => {
   const start = hex.charCodeAt(0) === 35 ? 1 : 0
@@ -165,17 +157,17 @@ function createColorsMap(enabled: boolean): Colors {
 
     rgb: enabled
       ? (r: number, g: number, b: number) =>
-          truecolor(`\x1B[38;2;${r};${g};${b}m`, fgClose)
+          formatter(`\x1B[38;2;${r};${g};${b}m`, fgClose)
       : noopFormatter,
     bgRgb: enabled
       ? (r: number, g: number, b: number) =>
-          truecolor(`\x1B[48;2;${r};${g};${b}m`, bgClose)
+          formatter(`\x1B[48;2;${r};${g};${b}m`, bgClose)
       : noopFormatter,
     hex: enabled
-      ? (hex: string) => truecolor(`\x1B[38;2;${hexToRgb(hex)}m`, fgClose)
+      ? (hex: string) => formatter(`\x1B[38;2;${hexToRgb(hex)}m`, fgClose)
       : noopFormatter,
     bgHex: enabled
-      ? (hex: string) => truecolor(`\x1B[48;2;${hexToRgb(hex)}m`, bgClose)
+      ? (hex: string) => formatter(`\x1B[48;2;${hexToRgb(hex)}m`, bgClose)
       : noopFormatter,
   } as const
   return colorsMap
