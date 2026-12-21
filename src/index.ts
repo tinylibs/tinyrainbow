@@ -154,14 +154,14 @@ function createColorsMap(enabled: boolean): Colors {
     cyanBright: f('\x1B[96m', fgClose),
     whiteBright: f('\x1B[97m', fgClose),
 
-    bgBlackBright: f('\x1B[100m', bgClose),
-    bgRedBright: f('\x1B[101m', bgClose),
-    bgGreenBright: f('\x1B[102m', bgClose),
-    bgYellowBright: f('\x1B[103m', bgClose),
-    bgBlueBright: f('\x1B[104m', bgClose),
-    bgMagentaBright: f('\x1B[105m', bgClose),
-    bgCyanBright: f('\x1B[106m', bgClose),
-    bgWhiteBright: f('\x1B[107m', bgClose),
+    bgBlackBright: f('\x1B[100m', bgClose, '\x1B[100m', 5),
+    bgRedBright: f('\x1B[101m', bgClose, '\x1B[101m', 5),
+    bgGreenBright: f('\x1B[102m', bgClose, '\x1B[102m', 5),
+    bgYellowBright: f('\x1B[103m', bgClose, '\x1B[103m', 5),
+    bgBlueBright: f('\x1B[104m', bgClose, '\x1B[104m', 5),
+    bgMagentaBright: f('\x1B[105m', bgClose, '\x1B[105m', 5),
+    bgCyanBright: f('\x1B[106m', bgClose, '\x1B[106m', 5),
+    bgWhiteBright: f('\x1B[107m', bgClose, '\x1B[107m', 5),
 
     rgb: enabled
       ? (r: number, g: number, b: number) =>

@@ -141,6 +141,30 @@ test('close sequence replacement', () => {
       ' baz' +
       FMT.yellow[1]
   )
+
+  // bg*Bright (open.length === 6) wrapping empty standard bg* (close at index 5)
+  const bgBright = [
+    ['bgBlackBright', '\x1b[100m'],
+    ['bgRedBright', '\x1b[101m'],
+    ['bgGreenBright', '\x1b[102m'],
+    ['bgYellowBright', '\x1b[103m'],
+    ['bgBlueBright', '\x1b[104m'],
+    ['bgMagentaBright', '\x1b[105m'],
+    ['bgCyanBright', '\x1b[106m'],
+    ['bgWhiteBright', '\x1b[107m'],
+  ] as const
+
+  for (const [name, open] of bgBright) {
+    assert.equal(
+      pc[name](pc.bgBlue('') + 'hello'),
+      open + '\x1b[44m' + open + 'hello\x1b[49m'
+    )
+  }
+
+  assert.equal(
+    pc.bgRedBright(pc.bgBlue('') + ' mid ' + pc.bgGreen('end')),
+    '\x1b[101m\x1b[44m\x1b[101m mid \x1b[42mend\x1b[101m\x1b[49m'
+  )
 })
 
 test('truecolor', () => {
