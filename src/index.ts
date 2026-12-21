@@ -80,11 +80,16 @@ const replaceClose = (
   return result + string.substring(cursor)
 }
 
-const formatter = (open: string, close: string, replace = open): Formatter => {
+const formatter = (
+  open: string,
+  close: string,
+  replace = open,
+  offset = open.length
+): Formatter => {
   const closeLength = close.length
   const fn = (input: unknown) => {
     const string = input + ''
-    const index = string.indexOf(close)
+    const index = string.indexOf(close, offset)
     return ~index
       ? open + replaceClose(string, close, replace, index, closeLength) + close
       : open + string + close
@@ -93,6 +98,9 @@ const formatter = (open: string, close: string, replace = open): Formatter => {
   fn.close = close
   return fn
 }
+
+const truecolor = (open: string, close: string) =>
+  formatter(open, close, open, 5)
 
 const hexToRgb = (hex: string): string => {
   const value = hex.charCodeAt(0) === 35 ? hex.slice(1) : hex
@@ -141,28 +149,28 @@ function createColorsMap(enabled: boolean): Colors {
     cyanBright: f('\x1B[96m', fgClose),
     whiteBright: f('\x1B[97m', fgClose),
 
-    bgBlackBright: f('\x1B[100m', bgClose),
-    bgRedBright: f('\x1B[101m', bgClose),
-    bgGreenBright: f('\x1B[102m', bgClose),
-    bgYellowBright: f('\x1B[103m', bgClose),
-    bgBlueBright: f('\x1B[104m', bgClose),
-    bgMagentaBright: f('\x1B[105m', bgClose),
-    bgCyanBright: f('\x1B[106m', bgClose),
-    bgWhiteBright: f('\x1B[107m', bgClose),
+    bgBlackBright: f('\x1B[100m', bgClose, '\x1B[100m', 5),
+    bgRedBright: f('\x1B[101m', bgClose, '\x1B[101m', 5),
+    bgGreenBright: f('\x1B[102m', bgClose, '\x1B[102m', 5),
+    bgYellowBright: f('\x1B[103m', bgClose, '\x1B[103m', 5),
+    bgBlueBright: f('\x1B[104m', bgClose, '\x1B[104m', 5),
+    bgMagentaBright: f('\x1B[105m', bgClose, '\x1B[105m', 5),
+    bgCyanBright: f('\x1B[106m', bgClose, '\x1B[106m', 5),
+    bgWhiteBright: f('\x1B[107m', bgClose, '\x1B[107m', 5),
 
     rgb: enabled
       ? (r: number, g: number, b: number) =>
-          formatter(`\x1B[38;2;${r};${g};${b}m`, fgClose)
+          truecolor(`\x1B[38;2;${r};${g};${b}m`, fgClose)
       : noopFormatter,
     bgRgb: enabled
       ? (r: number, g: number, b: number) =>
-          formatter(`\x1B[48;2;${r};${g};${b}m`, bgClose)
+          truecolor(`\x1B[48;2;${r};${g};${b}m`, bgClose)
       : noopFormatter,
     hex: enabled
-      ? (hex: string) => formatter(`\x1B[38;2;${hexToRgb(hex)}m`, fgClose)
+      ? (hex: string) => truecolor(`\x1B[38;2;${hexToRgb(hex)}m`, fgClose)
       : noopFormatter,
     bgHex: enabled
-      ? (hex: string) => formatter(`\x1B[48;2;${hexToRgb(hex)}m`, bgClose)
+      ? (hex: string) => truecolor(`\x1B[48;2;${hexToRgb(hex)}m`, bgClose)
       : noopFormatter,
   } as const
   return colorsMap

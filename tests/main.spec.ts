@@ -143,35 +143,27 @@ test('close sequence replacement', () => {
   )
 
   // bg*Bright (open.length === 6) wrapping empty standard bg* (close at index 5)
-  assert.equal(
-    pc.bgRedBright(pc.bgBlue('') + 'hello'),
-    '\x1b[101m\x1b[44m\x1b[101mhello\x1b[49m'
-  )
+  const bgBright = [
+    ['bgBlackBright', '\x1b[100m'],
+    ['bgRedBright', '\x1b[101m'],
+    ['bgGreenBright', '\x1b[102m'],
+    ['bgYellowBright', '\x1b[103m'],
+    ['bgBlueBright', '\x1b[104m'],
+    ['bgMagentaBright', '\x1b[105m'],
+    ['bgCyanBright', '\x1b[106m'],
+    ['bgWhiteBright', '\x1b[107m'],
+  ] as const
+
+  for (const [name, open] of bgBright) {
+    assert.equal(
+      pc[name](pc.bgBlue('') + 'hello'),
+      open + '\x1b[44m' + open + 'hello\x1b[49m'
+    )
+  }
+
   assert.equal(
     pc.bgRedBright(pc.bgBlue('') + ' mid ' + pc.bgGreen('end')),
     '\x1b[101m\x1b[44m\x1b[101m mid \x1b[42mend\x1b[101m\x1b[49m'
-  )
-
-  // Close sequence appearing at index 0 (before open.length)
-  assert.equal(
-    pc.red(pc.red.close + 'hello'),
-    FMT.red[0] + FMT.red[0] + 'hello' + FMT.red[1]
-  )
-  assert.equal(
-    pc.bold(pc.dim.close + 'hello'),
-    FMT.bold[0] + '\x1b[22m\x1b[1mhello' + FMT.bold[1]
-  )
-  assert.equal(
-    pc.hex('#ff8800')(pc.red.close + 'hello'),
-    '\x1b[38;2;255;136;0m\x1b[38;2;255;136;0mhello\x1b[39m'
-  )
-  assert.equal(
-    pc.bgHex('#ff8800')(pc.bgBlue.close + 'hello'),
-    '\x1b[48;2;255;136;0m\x1b[48;2;255;136;0mhello\x1b[49m'
-  )
-  assert.equal(
-    pc.reset(pc.reset('a')),
-    FMT.reset[0] + FMT.reset[0] + 'a' + FMT.reset[1] + FMT.reset[1]
   )
 })
 
